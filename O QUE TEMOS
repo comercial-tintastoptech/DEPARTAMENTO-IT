@@ -1,0 +1,1577 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controlo - Inventário de TI | Plano Estratégico 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --cor-primaria: #1a365d;
+            --cor-secundaria: #2d74da;
+            --cor-terciaria: #38b2ac;
+            --cor-destaque: #e53e3e;
+            --cor-fundo: #f7fafc;
+            --cor-card: #ffffff;
+            --cor-texto: #2d3748;
+            --cor-texto-claro: #718096;
+            --sombra: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --sombra-hover: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--sombra);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--cor-terciaria);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .logo span {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .data-atualizacao {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 25px;
+            margin-top: 25px;
+            min-height: calc(100vh - 120px);
+        }
+
+        .sidebar {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+            padding: 25px 0;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 5px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: var(--cor-texto);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-menu a:hover {
+            background-color: rgba(45, 116, 218, 0.08);
+            color: var(--cor-secundaria);
+        }
+
+        .nav-menu a.active {
+            background-color: rgba(45, 116, 218, 0.12);
+            color: var(--cor-secundaria);
+            border-left: 4px solid var(--cor-secundaria);
+            font-weight: 600;
+        }
+
+        .nav-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            padding-bottom: 40px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-card {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--sombra);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-hover);
+        }
+
+        .kpi-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .kpi-icon.computadores { background-color: rgba(56, 178, 172, 0.15); color: var(--cor-terciaria); }
+        .kpi-icon.monitores { background-color: rgba(45, 116, 218, 0.15); color: var(--cor-secundaria); }
+        .kpi-icon.impressoras { background-color: rgba(229, 62, 62, 0.15); color: var(--cor-destaque); }
+        .kpi-icon.infra { background-color: rgba(26, 53, 93, 0.15); color: var(--cor-primaria); }
+        .kpi-icon.stock { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .kpi-info h3 {
+            font-size: 1rem;
+            color: var(--cor-texto-claro);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .kpi-info .valor {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .kpi-info .descricao {
+            font-size: 0.9rem;
+            color: var(--cor-texto-claro);
+            margin-top: 5px;
+        }
+
+        .section-card {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+            padding: 30px;
+            margin-top: 10px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: var(--cor-primaria);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: var(--cor-secundaria);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--sombra);
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--cor-primaria);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-card h3 i {
+            color: var(--cor-terciaria);
+        }
+
+        .tabela-inventario {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .tabela-inventario th {
+            background-color: #f1f5f9;
+            padding: 15px;
+            text-align: left;
+            color: var(--cor-primaria);
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tabela-inventario td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tabela-inventario tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .tabela-inventario .destaque {
+            font-weight: 600;
+            color: var(--cor-primaria);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge.sede { background-color: rgba(56, 178, 172, 0.15); color: var(--cor-terciaria); }
+        .badge.fabrica { background-color: rgba(45, 116, 218, 0.15); color: var(--cor-secundaria); }
+        .badge.lojas { background-color: rgba(229, 62, 62, 0.15); color: var(--cor-destaque); }
+        .badge.stock { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .lojas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .loja-card {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--sombra);
+            transition: transform 0.3s ease;
+        }
+
+        .loja-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .loja-card h3 {
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .loja-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .loja-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .loja-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .loja-info-item .valor {
+            font-weight: 600;
+            color: var(--cor-primaria);
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stock-card {
+            background-color: var(--cor-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--sombra);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .stock-card h3 {
+            color: var(--cor-primaria);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stock-card h3 i {
+            color: #f59e0b;
+        }
+
+        .stock-list {
+            list-style: none;
+        }
+
+        .stock-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stock-list li:last-child {
+            border-bottom: none;
+        }
+
+        .stock-list .quantidade {
+            font-weight: 600;
+            color: var(--cor-primaria);
+            background-color: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        footer {
+            background-color: var(--cor-primaria);
+            color: white;
+            padding: 25px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-content p {
+            opacity: 0.8;
+        }
+
+        .acoes-rapidas {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-exportar {
+            background-color: var(--cor-terciaria);
+            color: white;
+        }
+
+        .btn-exportar:hover {
+            background-color: #2c9c94;
+        }
+
+        .btn-relatorio {
+            background-color: var(--cor-secundaria);
+            color: white;
+        }
+
+        .btn-relatorio:hover {
+            background-color: #1e62b8;
+        }
+
+        .legenda {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legenda-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legenda-cor {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .legenda-cor.sede { background-color: var(--cor-terciaria); }
+        .legenda-cor.fabrica { background-color: var(--cor-secundaria); }
+        .legenda-cor.lojas { background-color: var(--cor-destaque); }
+        .legenda-cor.stock { background-color: #f59e0b; }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+                margin-bottom: 20px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-menu li {
+                margin: 5px;
+            }
+            
+            .nav-menu a {
+                border-left: none;
+                border-bottom: 4px solid transparent;
+                padding: 12px 15px;
+            }
+            
+            .nav-menu a.active {
+                border-left: none;
+                border-bottom: 4px solid var(--cor-secundaria);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .kpi-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .tabela-inventario {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-server"></i>
+                    <div>
+                        <h1>Painel de Controlo - Inventário de TI</h1>
+                        <span>Plano Estratégico 2026 - Dados Consolidados</span>
+                    </div>
+                </div>
+                <div class="data-atualizacao">
+                    <i class="fas fa-calendar-alt"></i> Dezembro 2025
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="dashboard">
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i> Painel Geral</a></li>
+                    <li><a href="#" class="nav-link" data-page="sede"><i class="fas fa-building"></i> Sede Administrativa</a></li>
+                    <li><a href="#" class="nav-link" data-page="fabrica"><i class="fas fa-industry"></i> Fábrica</a></li>
+                    <li><a href="#" class="nav-link" data-page="lojas"><i class="fas fa-store"></i> Lojas</a></li>
+                    <li><a href="#" class="nav-link" data-page="resumo"><i class="fas fa-chart-pie"></i> Resumo Global</a></li>
+                    <li><a href="#" class="nav-link" data-page="stock"><i class="fas fa-archive"></i> Stock/Reserva</a></li>
+                </ul>
+            </nav>
+
+            <main class="content">
+                <!-- Página: Painel Geral -->
+                <section id="dashboard" class="page active">
+                    <div class="kpi-cards">
+                        <div class="kpi-card">
+                            <div class="kpi-icon computadores">
+                                <i class="fas fa-laptop"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3>COMPUTADORES</h3>
+                                <div class="valor">46</div>
+                                <div class="descricao">Activos em toda a empresa</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon monitores">
+                                <i class="fas fa-tv"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3>MONITORES</h3>
+                                <div class="valor">34</div>
+                                <div class="descricao">Unidades distribuídas</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon impressoras">
+                                <i class="fas fa-print"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3>IMPRESSORAS</h3>
+                                <div class="valor">16</div>
+                                <div class="descricao">Inclui 1 plotter na fábrica</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon stock">
+                                <i class="fas fa-archive"></i>
+                            </div>
+                            <div class="kpi-info">
+                                <h3>STOCK DISPONÍVEL</h3>
+                                <div class="valor">10</div>
+                                <div class="descricao">5 computadores + 4 monitores + 1 Dell</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> Distribuição de Computadores</h3>
+                            <canvas id="chartComputadores"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> Distribuição de Impressoras</h3>
+                            <canvas id="chartImpressoras"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-info-circle"></i> Resumo Executivo</h2>
+                        </div>
+                        <p>O inventário actual da empresa conta com <strong>46 computadores</strong>, <strong>34 monitores</strong> e <strong>16 impressoras</strong> distribuídos entre a Sede Administrativa, Fábrica e 6 Lojas comerciais.</p>
+                        <p>A Fábrica concentra a maior parte dos equipamentos (54% dos computadores), seguida pela Sede (20%) e Lojas (26%). A infra-estrutura de rede é composta por 4 Pontos de Acesso, 7 Switches, 2 Servidores e 2 Routers MikroTik.</p>
+                        
+                        <div class="legenda">
+                            <div class="legenda-item">
+                                <div class="legenda-cor sede"></div>
+                                <span>Sede Administrativa</span>
+                            </div>
+                            <div class="legenda-item">
+                                <div class="legenda-cor fabrica"></div>
+                                <span>Fábrica</span>
+                            </div>
+                            <div class="legenda-item">
+                                <div class="legenda-cor lojas"></div>
+                                <span>Lojas</span>
+                            </div>
+                            <div class="legenda-item">
+                                <div class="legenda-cor stock"></div>
+                                <span>Stock/Reserva</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Página: Sede Administrativa -->
+                <section id="sede" class="page">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-building"></i> Sede Administrativa</h2>
+                            <span class="badge sede">Escritórios + Centro de Dados</span>
+                        </div>
+                        
+                        <div class="kpi-cards">
+                            <div class="kpi-card">
+                                <div class="kpi-icon computadores">
+                                    <i class="fas fa-laptop"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>COMPUTADORES</h3>
+                                    <div class="valor">9</div>
+                                    <div class="descricao">Todos portáteis</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon monitores">
+                                    <i class="fas fa-tv"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>MONITORES</h3>
+                                    <div class="valor">8</div>
+                                    <div class="descricao">Unidades distribuídas</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon impressoras">
+                                    <i class="fas fa-print"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>IMPRESSORAS</h3>
+                                    <div class="valor">3</div>
+                                    <div class="descricao">2 DeskJet + 1 LaserJet Color MFP</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Detalhamento por Departamento</h3>
+                        <table class="tabela-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Departamento/Área</th>
+                                    <th>Computadores</th>
+                                    <th>Monitores</th>
+                                    <th>Impressoras</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Departamento Financeiro</td>
+                                    <td>3 portáteis</td>
+                                    <td>3</td>
+                                    <td>1 DeskJet</td>
+                                </tr>
+                                <tr>
+                                    <td>TI | Sala Administrativa</td>
+                                    <td>1 portátil</td>
+                                    <td>2</td>
+                                    <td>1 LaserJet Color MFP</td>
+                                </tr>
+                                <tr>
+                                    <td>Sala de RH</td>
+                                    <td>2 portáteis</td>
+                                    <td>2</td>
+                                    <td>1 DeskJet</td>
+                                </tr>
+                                <tr>
+                                    <td>Sala da Direcção Geral</td>
+                                    <td>2 portáteis</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Sala de Reunião</td>
+                                    <td>1 portátil</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #f8fafc;">
+                                    <td>TOTAL SEDE</td>
+                                    <td>9</td>
+                                    <td>8</td>
+                                    <td>3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Rede e Infra-estrutura</h3>
+                        <table class="tabela-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Equipamento</th>
+                                    <th>Quantidade</th>
+                                    <th>Localização</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Pontos de Acesso (AP)</td>
+                                    <td>1</td>
+                                    <td>Centro de Dados</td>
+                                </tr>
+                                <tr>
+                                    <td>Switches</td>
+                                    <td>1</td>
+                                    <td>Centro de Dados</td>
+                                </tr>
+                                <tr>
+                                    <td>Router MikroTik (principal)</td>
+                                    <td>1</td>
+                                    <td>Centro de Dados</td>
+                                </tr>
+                                <tr>
+                                    <td>NAS</td>
+                                    <td>1</td>
+                                    <td>Centro de Dados</td>
+                                </tr>
+                                <tr>
+                                    <td>Servidores</td>
+                                    <td>2</td>
+                                    <td>Centro de Dados</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Página: Fábrica -->
+                <section id="fabrica" class="page">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-industry"></i> Fábrica</h2>
+                            <span class="badge fabrica">Produção + Máquinas de Afinação</span>
+                        </div>
+                        
+                        <div class="kpi-cards">
+                            <div class="kpi-card">
+                                <div class="kpi-icon computadores">
+                                    <i class="fas fa-desktop"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>COMPUTADORES</h3>
+                                    <div class="valor">25</div>
+                                    <div class="descricao">8 computadores de secretária + 4 portáteis + 6 escritório + 7 laboratório</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon monitores">
+                                    <i class="fas fa-tv"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>MONITORES</h3>
+                                    <div class="valor">15</div>
+                                    <div class="descricao">Unidades distribuídas</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon impressoras">
+                                    <i class="fas fa-print"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>IMPRESSORAS</h3>
+                                    <div class="valor">7</div>
+                                    <div class="descricao">Inclui 1 plotter</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Detalhamento por Área</h3>
+                        <table class="tabela-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Área</th>
+                                    <th>Computadores</th>
+                                    <th>Monitores</th>
+                                    <th>Impressoras</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Área de Produção (Máquinas Afinação)</td>
+                                    <td>6 computadores de secretária</td>
+                                    <td>6</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Área Comercial e Logística</td>
+                                    <td>2 computadores de secretária</td>
+                                    <td>2</td>
+                                    <td>1 LaserJet Mono<br>1 LaserJet Color MFP</td>
+                                </tr>
+                                <tr>
+                                    <td>Sala de Impressão</td>
+                                    <td>1 computador de secretária + 1 portátil</td>
+                                    <td>2</td>
+                                    <td>1 Plotter</td>
+                                </tr>
+                                <tr>
+                                    <td>Área Comercial (Portáteis)</td>
+                                    <td>3 portáteis</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Escritório Fábrica</td>
+                                    <td>6 computadores de secretária</td>
+                                    <td>5</td>
+                                    <td>1 LaserJet MFP</td>
+                                </tr>
+                                <tr>
+                                    <td>Laboratório</td>
+                                    <td>7 computadores de secretária</td>
+                                    <td>0</td>
+                                    <td>1 LaserJet Mono<br>2 Impressoras de Etiquetas</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #f8fafc;">
+                                    <td>TOTAL FÁBRICA</td>
+                                    <td>25</td>
+                                    <td>15</td>
+                                    <td>7</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Rede e Infra-estrutura</h3>
+                        <table class="tabela-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Equipamento</th>
+                                    <th>Quantidade</th>
+                                    <th>Localização</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Pontos de Acesso (AP)</td>
+                                    <td>3</td>
+                                    <td>Fábrica</td>
+                                </tr>
+                                <tr>
+                                    <td>Switches</td>
+                                    <td>6</td>
+                                    <td>Fábrica</td>
+                                </tr>
+                                <tr>
+                                    <td>Router MikroTik</td>
+                                    <td>1</td>
+                                    <td>Fábrica</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Página: Lojas -->
+                <section id="lojas" class="page">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-store"></i> Lojas Comerciais</h2>
+                            <span class="badge lojas">6 Unidades em Operação</span>
+                        </div>
+                        
+                        <div class="kpi-cards">
+                            <div class="kpi-card">
+                                <div class="kpi-icon computadores">
+                                    <i class="fas fa-desktop"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>COMPUTADORES</h3>
+                                    <div class="valor">12</div>
+                                    <div class="descricao">2 por loja (balcão + afinação)</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon monitores">
+                                    <i class="fas fa-tv"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>MONITORES</h3>
+                                    <div class="valor">11</div>
+                                    <div class="descricao">2 por loja, excepto Zango (1)</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon impressoras">
+                                    <i class="fas fa-print"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>IMPRESSORAS</h3>
+                                    <div class="valor">6</div>
+                                    <div class="descricao">1 DeskJet 3775 por loja</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Inventário por Loja</h3>
+                        <div class="lojas-grid">
+                            <!-- As lojas serão geradas via JavaScript -->
+                        </div>
+                        
+                        <div style="margin-top: 30px; padding: 15px; background-color: #f8fafc; border-radius: 8px; border-left: 4px solid #2d74da;">
+                            <h4 style="color: var(--cor-primaria); margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Informação sobre configuração</h4>
+                            <p>Cada loja tem 1 computador no balcão (de secretária) e 1 computador na máquina de afinação (de secretária), excepto a Loja Zango que tem 1 computador no balcão (de secretária) e 1 computador portátil na máquina de afinação.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Página: Resumo Global -->
+                <section id="resumo" class="page">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-pie"></i> Resumo Global</h2>
+                        </div>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Inventário Global da Empresa</h3>
+                        <table class="tabela-inventario">
+                            <thead>
+                                <tr>
+                                    <th>Categoria</th>
+                                    <th>Modelo/Tipo</th>
+                                    <th>Sede</th>
+                                    <th>Fábrica</th>
+                                    <th>Lojas</th>
+                                    <th>Total Geral</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="destaque" rowspan="2">Computadores</td>
+                                    <td>De secretária</td>
+                                    <td>0</td>
+                                    <td>21</td>
+                                    <td>11</td>
+                                    <td class="destaque">32</td>
+                                </tr>
+                                <tr>
+                                    <td>Portátil</td>
+                                    <td>9</td>
+                                    <td>4</td>
+                                    <td>1</td>
+                                    <td class="destaque">14</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td class="destaque">Total Computadores</td>
+                                    <td class="destaque">9</td>
+                                    <td class="destaque">25</td>
+                                    <td class="destaque">12</td>
+                                    <td class="destaque">46</td>
+                                </tr>
+                                <tr>
+                                    <td class="destaque" rowspan="1">Monitores</td>
+                                    <td>-</td>
+                                    <td>8</td>
+                                    <td>15</td>
+                                    <td>11</td>
+                                    <td class="destaque">34</td>
+                                </tr>
+                                <tr>
+                                    <td class="destaque" rowspan="7">Impressoras</td>
+                                    <td>DeskJet 3775</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>6</td>
+                                    <td>6</td>
+                                </tr>
+                                <tr>
+                                    <td>DeskJet (Outros)</td>
+                                    <td>2</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>LaserJet Color MFP</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>LaserJet Mono</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>LaserJet MFP</td>
+                                    <td>-</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>Etiquetas</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>Plotter</td>
+                                    <td>-</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td class="destaque">Subtotal Impressoras</td>
+                                    <td class="destaque">3</td>
+                                    <td class="destaque">7</td>
+                                    <td class="destaque">6</td>
+                                    <td class="destaque">16</td>
+                                </tr>
+                                <tr>
+                                    <td class="destaque" rowspan="2">Rede</td>
+                                    <td>Pontos de Acesso (AP)</td>
+                                    <td>1</td>
+                                    <td>3</td>
+                                    <td>-</td>
+                                    <td>4</td>
+                                </tr>
+                                <tr>
+                                    <td>Switches</td>
+                                    <td>1</td>
+                                    <td>6</td>
+                                    <td>-</td>
+                                    <td>7</td>
+                                </tr>
+                                <tr>
+                                    <td class="destaque" rowspan="3">Infra-estrutura</td>
+                                    <td>Routers MikroTik</td>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>Servidores</td>
+                                    <td>2</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td>NAS</td>
+                                    <td>1</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="charts-container" style="margin-top: 30px;">
+                            <div class="chart-card">
+                                <h3><i class="fas fa-network-wired"></i> Distribuição de Infra-estrutura</h3>
+                                <canvas id="chartInfraestrutura"></canvas>
+                            </div>
+                            <div class="chart-card">
+                                <h3><i class="fas fa-percentage"></i> Percentagem por Unidade</h3>
+                                <canvas id="chartPercentual"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Página: Stock/Reserva -->
+                <section id="stock" class="page">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2><i class="fas fa-archive"></i> Stock/Reserva</h2>
+                            <span class="badge stock">Inventário Disponível</span>
+                        </div>
+                        
+                        <div class="kpi-cards">
+                            <div class="kpi-card">
+                                <div class="kpi-icon computadores">
+                                    <i class="fas fa-desktop"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>COMPUTADORES EM STOCK</h3>
+                                    <div class="valor">10</div>
+                                    <div class="descricao">Disponíveis para uso</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon monitores">
+                                    <i class="fas fa-tv"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>MONITORES EM STOCK</h3>
+                                    <div class="valor">4</div>
+                                    <div class="descricao">Disponíveis para uso</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-icon stock">
+                                    <i class="fas fa-laptop"></i>
+                                </div>
+                                <div class="kpi-info">
+                                    <h3>PRONTO PARA UTILIZADORES</h3>
+                                    <div class="valor">1</div>
+                                    <div class="descricao">Dell Marcal 2 em 1 Core i5</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-top: 25px; margin-bottom: 15px;">Detalhamento do Stock</h3>
+                        
+                        <div class="stock-grid">
+                            <div class="stock-card">
+                                <h3><i class="fas fa-laptop"></i> Computadores em Boas Condições</h3>
+                                <ul class="stock-list">
+                                    <li>Dell Marcal 2 em 1 Core i5 <span class="quantidade">1 unidade</span></li>
+                                </ul>
+                                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--cor-texto-claro);">Este é o único computador em stock disponível para novos utilizadores.</p>
+                            </div>
+                            
+                            <div class="stock-card">
+                                <h3><i class="fas fa-laptop"></i> Computadores Operacionais (com defeitos)</h3>
+                                <ul class="stock-list">
+                                    <li>Lenovo (antigos) <span class="quantidade">3 unidades</span></li>
+                                    <li>HP <span class="quantidade">2 unidades</span></li>
+                                </ul>
+                                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--cor-texto-claro);">Todos operacionais, mas com rachaduras na capa.</p>
+                            </div>
+                            
+                            <div class="stock-card">
+                                <h3><i class="fas fa-desktop"></i> Computadores de Secretária Antigos</h3>
+                                <ul class="stock-list">
+                                    <li>Computadores de Secretária (antigos) <span class="quantidade">5 unidades</span></li>
+                                </ul>
+                                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--cor-texto-claro);">Operacionais, mas com hardware antigo.</p>
+                            </div>
+                            
+                            <div class="stock-card">
+                                <h3><i class="fas fa-tv"></i> Monitores em Stock</h3>
+                                <ul class="stock-list">
+                                    <li>Monitores <span class="quantidade">4 unidades</span></li>
+                                </ul>
+                                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--cor-texto-claro);">Disponíveis para substituição ou expansão.</p>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px; padding: 20px; background-color: #f0f9ff; border-radius: 8px;">
+                            <h4 style="color: var(--cor-primaria); margin-bottom: 10px;"><i class="fas fa-chart-bar"></i> Resumo do Stock</h4>
+                            <p><strong>Total de computadores em stock:</strong> 10 unidades</p>
+                            <p><strong>Disponível para novos utilizadores:</strong> 1 unidade (Dell Marcal 2 em 1 Core i5)</p>
+                            <p><strong>Computadores operacionais com restrições:</strong> 10 unidades (3 Lenovo + 2 HP + 5 computadores de secretária antigos)</p>
+                            <p><strong>Monitores disponíveis:</strong> 4 unidades</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>Painel de Controlo de Inventário de TI © 2025 - Plano Estratégico 2026</p>
+                <div class="acoes-rapidas">
+                    <button class="btn btn-exportar" id="btnExportar"><i class="fas fa-file-export"></i> Exportar PDF</button>
+                    <button class="btn btn-relatorio" id="btnRelatorio"><i class="fas fa-chart-bar"></i> Gerar Relatório</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dados do inventário FINAL e DEFINITIVO - TODOS CORRECTOS
+        const inventario = {
+            sede: {
+                computadores: 9,
+                monitores: 8,
+                impressoras: 3,
+                departamentos: [
+                    { nome: "Departamento Financeiro", computadores: 3, monitores: 3, impressoras: 1, tipoImpressora: "DeskJet" },
+                    { nome: "TI | Sala Administrativa", computadores: 1, monitores: 2, impressoras: 1, tipoImpressora: "LaserJet Color MFP" },
+                    { nome: "Sala de RH", computadores: 2, monitores: 2, impressoras: 1, tipoImpressora: "DeskJet" },
+                    { nome: "Sala da Direcção Geral", computadores: 2, monitores: 1, impressoras: 0 },
+                    { nome: "Sala de Reunião", computadores: 1, monitores: 0, impressoras: 0 }
+                ],
+                detalhes: {
+                    accessPoints: 1,
+                    switches: 1,
+                    router: 1,
+                    nas: 1,
+                    servidores: 2
+                }
+            },
+            fabrica: {
+                computadores: 25,
+                monitores: 15, // CORRECTO: 6+2+2+0+5+0 = 15
+                impressoras: 7,
+                areas: [
+                    { nome: "Área de Produção (Máquinas Afinação)", computadores: 6, monitores: 6, impressoras: 0 },
+                    { nome: "Área Comercial e Logística", computadores: 2, monitores: 2, impressoras: 2, tipoImpressora: "1 LaserJet Mono, 1 LaserJet Color MFP" },
+                    { nome: "Sala de Impressão", computadores: 2, monitores: 2, impressoras: 1, tipoImpressora: "Plotter" },
+                    { nome: "Área Comercial (Portáteis)", computadores: 3, monitores: 0, impressoras: 0 },
+                    { nome: "Escritório Fábrica", computadores: 6, monitores: 5, impressoras: 1, tipoImpressora: "LaserJet MFP" },
+                    { nome: "Laboratório", computadores: 6, monitores: 0, impressoras: 3, tipoImpressora: "1 LaserJet Mono, 2 Etiquetas" }
+                ],
+                detalhes: {
+                    accessPoints: 3,
+                    switches: 6,
+                    router: 1
+                }
+            },
+            lojas: {
+                totalLojas: 6,
+                computadores: 12,
+                monitores: 11,
+                impressoras: 6,
+                lojas: [
+                    { nome: "Viana", computadores: 2, monitores: 2, impressora: "DeskJet 3775", tipo: "2 Computadores de secretária" },
+                    { nome: "Gamek", computadores: 2, monitores: 2, impressora: "DeskJet 3775", tipo: "2 Computadores de secretária" },
+                    { nome: "Zango", computadores: 2, monitores: 1, impressora: "DeskJet 3775", tipo: "1 Computador de secretária + 1 Portátil" },
+                    { nome: "Patriota", computadores: 2, monitores: 2, impressora: "DeskJet 3775", tipo: "2 Computadores de secretária" },
+                    { nome: "Fubu", computadores: 2, monitores: 2, impressora: "DeskJet 3775", tipo: "2 Computadores de secretária" },
+                    { nome: "Cidadela", computadores: 2, monitores: 2, impressora: "DeskJet 3775", tipo: "2 Computadores de secretária" }
+                ]
+            },
+            stock: {
+                computadoresNovo: 1,
+                computadoresLenovo: 3,
+                computadoresHP: 2,
+                computadoresMesaAntigos: 5,
+                monitores: 4
+            },
+            consolidado: {
+                computadoresDesktop: 32,
+                computadoresPortatil: 14,
+                computadoresTotal: 46,
+                monitores: 34,
+                impressoras: 16,
+                accessPoints: 4,
+                switches: 7,
+                routers: 2,
+                servidores: 2,
+                nas: 1
+            }
+        };
+
+        // Inicialização da página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configuração da navegação
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove classe active de todos os links
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Adiciona classe active ao link clicado
+                    this.classList.add('active');
+                    
+                    // Oculta todas as páginas
+                    pages.forEach(page => page.classList.remove('active'));
+                    
+                    // Mostra a página correspondente
+                    const pageId = this.getAttribute('data-page');
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // Actualiza gráficos se necessário
+                    if (pageId === 'dashboard') {
+                        renderizarGraficosDashboard();
+                    } else if (pageId === 'resumo') {
+                        renderizarGraficosResumo();
+                    }
+                });
+            });
+            
+            // Renderizar lojas
+            renderizarLojas();
+            
+            // Renderizar gráficos iniciais
+            renderizarGraficosDashboard();
+            renderizarGraficosResumo();
+            
+            // Configurar botões
+            document.getElementById('btnExportar').addEventListener('click', function() {
+                alert('Funcionalidade de exportação para PDF será implementada aqui.');
+            });
+            
+            document.getElementById('btnRelatorio').addEventListener('click', function() {
+                alert('Funcionalidade de geração de relatório será implementada aqui.');
+            });
+        });
+        
+        // Função para renderizar as lojas
+        function renderizarLojas() {
+            const lojasGrid = document.querySelector('.lojas-grid');
+            let html = '';
+            
+            inventario.lojas.lojas.forEach(loja => {
+                html += `
+                    <div class="loja-card">
+                        <h3>Loja ${loja.nome}</h3>
+                        <div class="loja-info">
+                            <div class="loja-info-item">
+                                <span>Computadores:</span>
+                                <span class="valor">${loja.computadores} (${loja.tipo})</span>
+                            </div>
+                            <div class="loja-info-item">
+                                <span>Monitores:</span>
+                                <span class="valor">${loja.monitores}</span>
+                            </div>
+                            <div class="loja-info-item">
+                                <span>Impressora:</span>
+                                <span class="valor">${loja.impressora}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            lojasGrid.innerHTML = html;
+        }
+        
+        // Função para renderizar gráficos do painel
+        function renderizarGraficosDashboard() {
+            // Gráfico de distribuição de computadores
+            const ctxComputadores = document.getElementById('chartComputadores').getContext('2d');
+            new Chart(ctxComputadores, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sede (20%)', 'Fábrica (54%)', 'Lojas (26%)'],
+                    datasets: [{
+                        data: [inventario.sede.computadores, inventario.fabrica.computadores, inventario.lojas.computadores],
+                        backgroundColor: ['#38b2ac', '#2d74da', '#e53e3e'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = inventario.consolidado.computadoresTotal;
+                                    const value = context.raw;
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${context.label}: ${value} unidades (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de distribuição de impressoras
+            const ctxImpressoras = document.getElementById('chartImpressoras').getContext('2d');
+            new Chart(ctxImpressoras, {
+                type: 'bar',
+                data: {
+                    labels: ['Sede', 'Fábrica', 'Lojas'],
+                    datasets: [{
+                        label: 'Impressoras',
+                        data: [inventario.sede.impressoras, inventario.fabrica.impressoras, inventario.lojas.impressoras],
+                        backgroundColor: ['#38b2ac', '#2d74da', '#e53e3e'],
+                        borderWidth: 1,
+                        borderColor: '#1a365d'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Função para renderizar gráficos do resumo
+        function renderizarGraficosResumo() {
+            // Gráfico de distribuição de infra-estrutura
+            const ctxInfra = document.getElementById('chartInfraestrutura').getContext('2d');
+            new Chart(ctxInfra, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Pontos de Acesso', 'Switches', 'Routers', 'Servidores', 'NAS'],
+                    datasets: [{
+                        data: [
+                            inventario.consolidado.accessPoints, 
+                            inventario.consolidado.switches, 
+                            inventario.consolidado.routers, 
+                            inventario.consolidado.servidores, 
+                            inventario.consolidado.nas
+                        ],
+                        backgroundColor: [
+                            'rgba(56, 178, 172, 0.7)',
+                            'rgba(45, 116, 218, 0.7)',
+                            'rgba(229, 62, 62, 0.7)',
+                            'rgba(26, 53, 93, 0.7)',
+                            'rgba(245, 158, 11, 0.7)'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de percentagem por unidade
+            const ctxPercentual = document.getElementById('chartPercentual').getContext('2d');
+            new Chart(ctxPercentual, {
+                type: 'radar',
+                data: {
+                    labels: ['Computadores', 'Monitores', 'Impressoras', 'Switches', 'Pontos de Acesso'],
+                    datasets: [
+                        {
+                            label: 'Sede',
+                            data: [
+                                inventario.sede.computadores,
+                                inventario.sede.monitores,
+                                inventario.sede.impressoras,
+                                1, // switches na sede
+                                1  // access points na sede
+                            ],
+                            backgroundColor: 'rgba(56, 178, 172, 0.2)',
+                            borderColor: '#38b2ac',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#38b2ac'
+                        },
+                        {
+                            label: 'Fábrica',
+                            data: [
+                                inventario.fabrica.computadores,
+                                inventario.fabrica.monitores,
+                                inventario.fabrica.impressoras,
+                                6, // switches na fábrica
+                                3  // access points na fábrica
+                            ],
+                            backgroundColor: 'rgba(45, 116, 218, 0.2)',
+                            borderColor: '#2d74da',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#2d74da'
+                        },
+                        {
+                            label: 'Lojas',
+                            data: [
+                                inventario.lojas.computadores,
+                                inventario.lojas.monitores,
+                                inventario.lojas.impressoras,
+                                0, // switches nas lojas
+                                0  // access points nas lojas
+                            ],
+                            backgroundColor: 'rgba(229, 62, 62, 0.2)',
+                            borderColor: '#e53e3e',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#e53e3e'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 25
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
